@@ -2,6 +2,7 @@ import { RoomsCard } from './Rooms';
 import { TenantDamage } from './DamageView';
 import { useState } from 'react';
 import { Home, KeyRound, Wrench, ShieldCheck, ClipboardCheck, FileText, PoundSterling, MessageSquare, Download, Building2, CheckCircle2 } from 'lucide-react';
+import { leaseTax } from '../tax';
 import { useStore, useLookups, money, rentStatus } from '../store';
 import { CERT_KINDS, daysFrom, parseDate, type Property } from '../data';
 import { Bar, Btn, Card, Chip, Empty, KV, Kpi, Note, PageTabs, Stat, When, Timeline, FilterBar, applyFlt, useFlt, yearsOf } from '../ui';
@@ -70,7 +71,7 @@ function PropertyPage({ id }: { id: string }) {
   const insp = s.inspections.filter(i => i.property === id).sort((a, b) => parseDate(b.date).getTime() - parseDate(a.date).getTime());
   const upcoming = insp.filter(i => i.status !== 'Locked' && daysFrom(i.date) >= 0).sort((a, b) => daysFrom(a.date) - daysFrom(b.date));
   const okCerts = certs.filter(c => c.status === 'Valid' || c.status === 'Booked').length;
-  const pays = s.leasePays.filter(x => x.property === id); const owed = pays.filter(x => daysFrom(x.due) <= 0).reduce((a, x) => a + x.amount - x.paid, 0);
+  const pays = s.leasePays.filter(x => x.property === id); const owed = pays.filter(x => daysFrom(x.due) <= 0).reduce((a, x) => a + x.amount - leaseTax(x.amount) - x.paid, 0);
   const docs = docsFor(s, L, id);
   const tabs: { id: PTab; label: string; count?: number }[] = leased
     ? [{ id: 'overview', label: 'Overview' }, { id: 'rooms', label: 'Rooms', count: s.rooms.filter(r => r.property === p.id).length }, { id: 'lease', label: 'Lease' }, { id: 'payments', label: 'Lease payments', count: pays.length }, { id: 'repairs', label: 'Owner repairs', count: jobs.length }, { id: 'safety', label: 'Safety checks', count: certs.length }, { id: 'documents', label: 'Documents', count: docs.length }, { id: 'history', label: 'History' }]

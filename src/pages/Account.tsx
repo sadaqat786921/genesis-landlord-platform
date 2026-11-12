@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { User, Landmark, ShieldCheck, Pencil, Send, KeyRound, LogOut, FileText } from 'lucide-react';
+import { MY_TAX } from '../tax';
 import { useStore } from '../store';
 import { nowStamp, LSP_PHONE } from '../data';
 import { Btn, Card, Chip, Field, KV, Modal, Note, Text, Area, Avatar } from '../ui';
@@ -39,6 +40,11 @@ export function Account() {
         <div className="flex wrap"><Btn sm kind="outline" icon={<KeyRound size={14} />} onClick={() => setM('password')}>Change password</Btn><Btn sm kind="ghost" icon={<LogOut size={14} />} onClick={() => { s.log('Signed out of all other devices', 'Account'); s.toast('Signed out of other devices'); }}>Sign out other devices</Btn></div>
         <span className="caption"><ShieldCheck size={12} style={{ verticalAlign: -2 }} /> Five wrong codes lock the account. Call {LSP_PHONE} to unlock it.</span>
       </Card>
+      {MY_TAX.status !== 'UK resident' && <Card title="Overseas tax" sub="You live outside the UK, so HMRC's rules for overseas landlords apply.">
+        <KV rows={[['Lives in', MY_TAX.country], ['Status', MY_TAX.status === 'Tax kept back' ? `LSP keeps back ${MY_TAX.rate}% tax and pays it to HMRC` : 'HMRC approved: paid in full'], ['Since', MY_TAX.from], ['LSP\'s HMRC reference', MY_TAX.lspHmrcRef], ['Yearly tax certificate', `By ${MY_TAX.certificate.due}`]]} />
+        <span className="caption">Want to be paid in full? Apply to HMRC for approval and send LSP the letter. LSP then stops keeping back tax.</span>
+        <div className="flex wrap"><Btn sm kind="ghost" onClick={() => s.go('documents')}>Tax documents</Btn><Btn sm kind="ghost" onClick={() => s.go('messages')}>Send LSP my HMRC letter</Btn></div>
+      </Card>}
       <Card title="Your agreement" sub="Your management agreement and your rights.">
         <div className="lrow"><FileText size={18} color="var(--text-brand)" /><div className="stack grow"><b>Management agreement · {s.me.plan}% plan</b><span className="caption">Signed {s.me.start}</span></div><Btn sm kind="ghost" onClick={() => s.go('documents')}>Documents</Btn></div>
         <div className="flex wrap"><Btn sm kind="ghost" onClick={() => { s.log('Asked for a copy of my data', 'Account'); s.toast('Request sent. LSP will email your data.'); }}>Ask for a copy of my data</Btn><Btn sm kind="ghost" onClick={() => setM('end')}>Ask to end the agreement</Btn></div>

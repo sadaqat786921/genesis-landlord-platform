@@ -1,4 +1,5 @@
 import { Wrench, MessageSquare, PoundSterling, TriangleAlert, ShieldCheck, BadgePercent, CalendarDays, CircleCheck, ArrowRight, Home as HomeIcon, KeyRound, Phone } from 'lucide-react';
+import { leaseTax } from '../tax';
 import { useStore, useLookups, money, rentStatus } from '../store';
 import { daysFrom, ME_NAME, LSP_PHONE } from '../data';
 import { Btn, Card, Chip, Kpi, Note, Empty } from '../ui';
@@ -20,7 +21,7 @@ export default function HomePage() {
     ...s.inspections.filter(i => i.status !== 'Locked' && daysFrom(i.date) >= 0).map(i => ({ d: i.date, t: `${i.kind} visit · ${i.time}`, p: L.prop(i.property)?.address ?? '', go: () => s.go('properties', i.property), c: 't-info' })),
     ...certs.filter(c => c.days >= 0 && c.days <= 60).map(c => ({ d: c.expires, t: `${c.kind} ends`, p: L.prop(c.property)?.address ?? '', go: () => s.go('safety', c.id), c: 't-warn' })),
     ...(st && !st.paid ? [{ d: st.payDate, t: `Rent payout · ${money(st.pay)}`, p: `To ${s.me.bank}`, go: () => s.go('rent', st.key), c: 't-ok' }] : []),
-    ...s.leasePays.filter(x => x.paid < x.amount && daysFrom(x.due) >= 0).map(x => ({ d: x.due, t: `Lease payment from LSP · ${money(x.amount)}`, p: L.prop(x.property)?.address ?? '', go: () => s.go('properties', x.property), c: 't-brand' })),
+    ...s.leasePays.filter(x => x.paid < x.amount - leaseTax(x.amount) && daysFrom(x.due) >= 0).map(x => ({ d: x.due, t: `Lease payment from LSP · ${money(x.amount)}`, p: L.prop(x.property)?.address ?? '', go: () => s.go('properties', x.property), c: 't-brand' })),
   ].sort((a, b) => daysFrom(a.d) - daysFrom(b.d)).slice(0, 5);
   const dueAll = st?.due ?? 0, inAll = st?.received ?? 0;
   return <>

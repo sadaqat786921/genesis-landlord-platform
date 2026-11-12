@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Download, Send, Eye, FileText, Image as ImageIcon, CheckCircle2, Landmark, Wrench } from 'lucide-react';
+import { areaM2, areaFt2, roomCover, sizeText } from '../rooms';
+import { statementTax } from '../tax';
 import { useStore, useLookups, money, rentStatus } from '../store';
 import { PLAN, ME_NAME, CERT_KINDS, MONTHS, nowStamp, parseDate, fmtDate, daysFrom, type Job, type Line, type Invoice, type Inspection, type Property, type SafetyCert, type CertStatus, type Tone } from '../data';
 import { feeOf, isLeased, LSP_NAME } from '../pricing';
@@ -84,7 +86,7 @@ export const daysText = (c: SafetyCert) => c.status === 'Missing' ? 'No certific
 /* ---------------- monthly statements (managed homes only) ---------------- */
 export const PAY_DAY = 20;
 export interface StatementRow { home: Property; tenant: string; due: number; received: number }
-export interface Statement { key: string; month: string; rows: StatementRow[]; due: number; received: number; fee: number; vat: number; vatOn: boolean; repairs: number; bills: Invoice[]; pay: number; paid: boolean; payDate: string }
+export interface Statement { key: string; month: string; rows: StatementRow[]; due: number; received: number; fee: number; vat: number; vatOn: boolean; repairs: number; bills: Invoice[]; /** Overseas tax kept back and paid to HMRC. */ tax: number; pay: number; paid: boolean; payDate: string }
 const monthStart = (m: string) => parseDate('1 ' + m);
 export function statements(s: S): Statement[] {
   const homes = managedHomes(s); const out: Statement[] = [];
@@ -102,8 +104,9 @@ export function statements(s: S): Statement[] {
     const current = month === 'Oct 2026';
     const bills = s.invoices.filter(i => !i.covered && i.amount > i.paid === current && chargeable(s, i) && (current ? !i.reportedPaid : (i.paidAt ?? '').includes(month.split(' ')[0])));
     const repairs = bills.reduce((a, i) => a + (current ? i.amount - i.paid : i.amount), 0);
-    const pay = Math.max(0, r2(received - r2(f.net) - r2(f.vat) - repairs));
-    out.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, month, rows, due, received, fee: r2(f.net), vat: r2(f.vat), vatOn: f.on, repairs, bills, pay, paid: !current, payDate: `${PAY_DAY} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` });
+    const after = r2(received - r2(f.net) - r2(f.vat) - repairs); const tax = statementTax(ms, after);
+    const pay = Math.max(0, r2(after - tax));
+    out.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, month, rows, due, received, fee: r2(f.net), vat: r2(f.vat), vatOn: f.on, repairs, bills, tax, pay, paid: !current, payDate: `${PAY_DAY} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` });
     d.setMonth(d.getMonth() + 1);
   }
   return out.reverse();
@@ -245,6 +248,12 @@ export function PlanModal({ p, onClose }: { p: Property; onClose: () => void }) 
     <DocSheet kind="PROPERTY MANAGEMENT PLAN" to={{ label: leased ? 'Owner' : 'Landlord', rows: [s.me.name, ...s.me.billing.split(', '), leased ? 'Leased to LSP' : `${s.me.plan}% plan`] }} site={`${p.address}, ${p.area}`}
       meta={[['Plan ref', `PMP-${p.id}`], ['Updated', at], ['Office Admin', adminName(s, p.admin)]]}>
       <div className="doc-sec"><span className="doc-lab">Property and tenancy</span><div className="doc-kv two">{[['Property', `${homeType(p)} · ${p.baths} bath`], ['Occupancy', p.status], ...(leased ? [['Arrangement', `Leased to LSP · ${p.lease!.start} to ${p.lease!.end}`], ['Lease rent', `${money(p.lease!.rent)} ${p.lease!.frequency.toLowerCase()}`]] : [['Rent', `${money(p.rent)} pcm`], ...(tenants.length ? tenants.map(t => ['Tenancy', `${t.name} · ${t.start} to ${t.end}`]) : [['Tenancy', 'No current tenancy']])])].flatMap(([k, v], i) => [<span key={'k' + i}>{k}</span>, <b key={'v' + i}>{v}</b>])}</div></div>
+      {s.rooms.some(r => r.property === p.id) && <div className="doc-sec"><span className="doc-lab">Rooms ({s.rooms.filter(r => r.property === p.id).length})</span>
+        <div className="doc-rooms">{s.rooms.filter(r => r.property === p.id).map(r => <div key={r.id} className="doc-room">
+          <div className="doc-room-ph" style={{ backgroundImage: `url(${roomCover(r)})` }} />
+          <div className="stack" style={{ gap: 3 }}><b>{r.name}{r.letRoom ? ` · ${r.letRoom}` : ''}</b><span className="doc-room-meta">{r.floor} · {areaM2(r)} m² ({areaFt2(r)} sq ft) · {r.condition} condition</span><span className="doc-room-meta">{sizeText(r)}{r.kind !== 'Garden' ? ` · ceiling ${r.height.toFixed(2)} m` : ''}</span>
+            <div className="doc-room-kv">{([['Flooring', r.flooring], ['Heating', r.heating], ['Windows', r.windows], ['Sockets', String(r.sockets)], ['Furniture', r.furnished]] as [string, string][]).flatMap(([k, v], j) => [<span key={'k' + j}>{k}</span>, <b key={'v' + j}>{v}</b>])}</div></div>
+        </div>)}</div></div>}
       {tables.map(t => <div key={t.title} className="doc-sec"><span className="doc-lab">{t.title}</span>{t.rows.length ? <table className="doc-t sm"><thead><tr>{t.cols.map(c => <th key={c}>{c}</th>)}</tr></thead><tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k} className={c === NR ? 'nr' : ''}>{c}</td>)}</tr>)}</tbody></table> : <span className="caption">Nothing open.</span>}</div>)}
     </DocSheet>
   </Modal>;

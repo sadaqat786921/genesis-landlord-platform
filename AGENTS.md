@@ -53,6 +53,10 @@ The client has approved this design. When editing:
 - `Rooms.tsx` + `src/rooms.ts` (same files as the staff portals, view only here): **Rooms** tab on every home. Room cards with photo, floor, size and area; click for photos, dimensions, floor plan and details.
 - `DamageView.tsx` + `src/damage.ts`: **Tenant damage** on the property Tenancy tab and the tenant's Repairs & damage tab (view only). LSP quotes the tenant; the tenant pays, never the landlord's allowance.
 
+## Overseas tax (NRL)
+- `src/tax.ts` (`MY_TAX`): Margaret lives in Lagos, Nigeria, so LSP keeps back 20% tax from her rent after costs (from 1 Apr 2026) and from the lease rent LSP pays her (£1,200 = £960 to her + £240 to HMRC), and pays it to HMRC. Statements show an **Overseas tax** column and line (drawer and PDF); lease payments show **Tax kept back**; Documents has the LSP tax letter and the **yearly tax certificate** (by 5 Jul 2027); Account has an **Overseas tax** card.
+- The Property Management Plan pop-up shows the **Rooms** section (photo, size, area, condition and details).
+
 ## Money rules
 - Repairs under the job limit are covered by the plan: the invoice shows £0 to pay and the amount is taken off the allowance once, when the work is done.
 - Over the job limit LSP's Supervisor decides: manage it under the plan (covered, £0 to pay) or send it to the landlord. Sent to the landlord, the landlord approves a **quote** first: the plan covers part (`covered`, usually up to the job limit) and the landlord pays the rest (`coverOf` in `lib.tsx`). Owner repairs on leased homes are paid in full by the owner. The landlord pays after the work is done and checked (taken from the next payout or paid by transfer). The invoice shows Total, Covered by your plan and Balance due (`coveredAmt`).

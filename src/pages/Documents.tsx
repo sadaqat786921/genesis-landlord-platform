@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { FileText, Download, Eye, FolderOpen } from 'lucide-react';
+import { MY_TAX } from '../tax';
 import { useStore, useLookups, type Lookups } from '../store';
 import { Btn, Card, Chip, Empty, Kpi, FilterBar, applyFlt, useFlt, yearsOf } from '../ui';
 import { PageHeader, crumbsFor } from '../Shell';
 import { statements, InvoiceModal, InspectionModal, PlanModal, JobReportModal, type S } from './lib';
 import { isLeased } from '../pricing';
 
-export type DocKind = 'Certificate' | 'Tenancy' | 'Inspection report' | 'Invoice' | 'Statement' | 'Lease' | 'Agreement' | 'Property plan' | 'Repair report';
+export type DocKind = 'Certificate' | 'Tenancy' | 'Inspection report' | 'Invoice' | 'Statement' | 'Lease' | 'Agreement' | 'Property plan' | 'Repair report' | 'Tax';
 export interface Doc { id: string; name: string; kind: DocKind; home?: string; tenant?: string; date: string; note: string; view?: { type: 'inv' | 'insp' | 'plan' | 'job' | 'statement' | 'cert'; id: string } }
 
 /** Every document the landlord can see, built from the records LSP holds. Pass a home to get only that home's documents. */
@@ -30,6 +31,10 @@ export function docsFor(s: S, L: Lookups, home?: string): Doc[] {
     if (isLeased(p)) out.push({ id: 'LS' + p.id, name: `Signed lease · ${p.lease!.ref}`, kind: 'Lease', home: p.id, date: p.lease!.start, note: p.lease!.doc ?? '' });
     else out.push({ id: 'AG' + p.id, name: `Management agreement · ${s.me.plan}% plan`, kind: 'Agreement', home: p.id, date: p.added, note: 'Signed by you and LSP' });
   });
+  if (!home && MY_TAX.status !== 'UK resident') {
+    out.push({ id: 'NRL1', name: MY_TAX.letter.name, kind: 'Tax', date: MY_TAX.letter.at, note: `Tax kept back from ${MY_TAX.from} · LSP's HMRC reference ${MY_TAX.lspHmrcRef}` });
+    out.push({ id: 'NRL6', name: `Yearly tax certificate ${MY_TAX.certificate.year}`, kind: 'Tax', date: MY_TAX.certificate.due, note: `From LSP by ${MY_TAX.certificate.due}: all tax kept back and paid to HMRC this tax year` });
+  }
   void L;
   return out;
 }

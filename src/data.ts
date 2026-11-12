@@ -466,8 +466,8 @@ TENANTS.push({ id: 'T13', name: 'Grace Adeyemi', email: 'grace.adeyemi@mail.co.u
 SAFETY.push(cert('SC40', 'P15', 'Gas safety', '28 May 2026, 10:00', '28 May 2027', { contractor: 'C1' }), cert('SC41', 'P15', 'Electrical (EICR)', '27 May 2026, 14:00', '27 May 2031', { contractor: 'C5' }), cert('SC42', 'P15', 'Energy (EPC)', '20 Apr 2026, 09:00', '20 Apr 2036'));
 RENT.push({ id: 'R13', tenant: 'T13', month: 'Oct 2026', due: '1 Oct 2026', amount: 1800, paid: 1800, history: [{ date: '1 Oct 2026', amount: 1800, note: 'Bank transfer' }], reminders: [] });
 export const LEASE_PAYS: LeasePay[] = [
-  { id: 'LP1', property: 'P15', month: 'Aug 2026', due: '1 Aug 2026', amount: 1200, paid: 1200, history: [{ date: '1 Aug 2026', amount: 1200, ref: 'BACS 88213' }] },
-  { id: 'LP2', property: 'P15', month: 'Sep 2026', due: '1 Sep 2026', amount: 1200, paid: 1200, history: [{ date: '1 Sep 2026', amount: 1200, ref: 'BACS 90144' }] },
+  { id: 'LP1', property: 'P15', month: 'Aug 2026', due: '1 Aug 2026', amount: 1200, paid: 960, history: [{ date: '1 Aug 2026', amount: 960, ref: 'BACS 88213' }] },
+  { id: 'LP2', property: 'P15', month: 'Sep 2026', due: '1 Sep 2026', amount: 1200, paid: 960, history: [{ date: '1 Sep 2026', amount: 960, ref: 'BACS 90144' }] },
   { id: 'LP3', property: 'P15', month: 'Oct 2026', due: '1 Oct 2026', amount: 1200, paid: 700, history: [{ date: '2 Oct 2026', amount: 700, ref: 'BACS 91877' }] },
   { id: 'LP4', property: 'P15', month: 'Nov 2026', due: '1 Nov 2026', amount: 1200, paid: 0, history: [] },
 ];
