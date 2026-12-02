@@ -61,3 +61,6 @@ The client has approved this design. When editing:
 - Repairs under the job limit are covered by the plan: the invoice shows £0 to pay and the amount is taken off the allowance once, when the work is done.
 - Over the job limit LSP's Supervisor decides: manage it under the plan (covered, £0 to pay) or send it to the landlord. Sent to the landlord, the landlord approves a **quote** first: the plan covers part (`covered`, usually up to the job limit) and the landlord pays the rest (`coverOf` in `lib.tsx`). Owner repairs on leased homes are paid in full by the owner. The landlord pays after the work is done and checked (taken from the next payout or paid by transfer). The invoice shows Total, Covered by your plan and Balance due (`coveredAmt`).
 - VAT (company setting, default Off) is added to LSP's fee only. Leased homes have no fee; LSP pays the lease rent on its own schedule.
+
+## Welcome pack (`src/welcome.tsx`)
+- LSP's landlord pack (set in Company Admin › Welcome packs) arrives with the login email and is kept here. Home shows a one-line **"Your welcome pack is ready"** bar until it is confirmed; **Documents** has a **Welcome pack** card (every file with View, sent and confirmed dates). Confirm in a pop-up with the tick "I have received and read my welcome pack" (date and time recorded, kept in sessionStorage `genesis-welcome-pack`).

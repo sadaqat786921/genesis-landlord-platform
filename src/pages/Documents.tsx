@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileText, Download, Eye, FolderOpen } from 'lucide-react';
+import { WelcomeCard } from '../welcome';
 import { MY_TAX } from '../tax';
 import { useStore, useLookups, type Lookups } from '../store';
 import { Btn, Card, Chip, Empty, Kpi, FilterBar, applyFlt, useFlt, yearsOf } from '../ui';
@@ -65,6 +66,7 @@ export function Documents() {
   const count = (k: DocKind[]) => all.filter(d => k.includes(d.kind)).length;
   return <>
     <PageHeader crumbs={crumbsFor('documents', s.go)} title="Documents" />
+    <WelcomeCard />
     <div className="grid g4">
       <Kpi icon={<FileText size={18} />} tone="ok" label="Certificates" value={count(['Certificate'])} caption="current and earlier versions" onClick={() => s.go('safety')} />
       <Kpi icon={<FileText size={18} />} tone="brand" label="Tenancy and lease" value={count(['Tenancy', 'Lease', 'Agreement'])} caption="agreements and deposits" />

@@ -1,4 +1,5 @@
 import { Wrench, MessageSquare, PoundSterling, TriangleAlert, ShieldCheck, BadgePercent, CalendarDays, CircleCheck, ArrowRight, Home as HomeIcon, KeyRound, Phone } from 'lucide-react';
+import { WelcomeBar } from '../welcome';
 import { leaseTax } from '../tax';
 import { useStore, useLookups, money, rentStatus } from '../store';
 import { daysFrom, ME_NAME, LSP_PHONE } from '../data';
@@ -26,6 +27,7 @@ export default function HomePage() {
   const dueAll = st?.due ?? 0, inAll = st?.received ?? 0;
   return <>
     <PageHeader title={`Good morning, ${s.me.name.split(' ')[0]}`} action={<div className="flex"><Btn kind="outline" icon={<MessageSquare size={18} />} onClick={() => s.go('messages')}>Message LSP</Btn><Btn icon={<Wrench size={18} />} onClick={() => s.go('repairs', 'new')}>Report a repair</Btn></div>} />
+    <WelcomeBar />
     <div className="row">
       <div className="hero grow">
         <div className="col grow" style={{ gap: 14 }}>

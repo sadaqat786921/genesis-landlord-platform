@@ -1011,3 +1011,12 @@ tr.static { cursor: default; } tr.static:hover td { background: none; }
 .doc-room-kv { display: grid; grid-template-columns: 70px 1fr; gap: 1px 8px; font-size: 11px; margin-top: 3px; }
 .doc-room-kv span { color: var(--text-tertiary); }
 @media (max-width: 760px) { .doc-rooms { grid-template-columns: 1fr; } }
+
+/* ---------- Welcome pack (src/welcome.tsx) ---------- */
+.wpbar { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--border-default); border-left: 4px solid var(--text-brand); border-radius: 8px; background: var(--bg-surface); }
+.wpbar b { font-size: 13.5px; }
+.wpfiles { display: flex; flex-direction: column; gap: 6px; }
+.wpfile { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border-default); border-radius: 8px; }
+.wpfile > svg { color: var(--text-brand); flex: none; }
+.wpfile b { font-size: 12.5px; }
+@media (max-width: 700px) { .wpbar { flex-wrap: wrap; } .wpbar .btn { width: 100%; } }
